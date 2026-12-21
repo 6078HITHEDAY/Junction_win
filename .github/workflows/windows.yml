@@ -24,15 +24,29 @@ jobs:
           ./windows/build.ps1 -Installer
       - name: Check install and upgrade
         run: |
+          $dir = "$env:LOCALAPPDATA\Programs\Junction"
           foreach ($attempt in 1..2) {
+            if ($attempt -eq 2) {
+              New-Item -ItemType Directory "$dir\zh-Hans" | Out-Null
+              Set-Content "$dir\Junction.deps.json" '{"Junction.dll":{},"WindowsBase.dll":{},"createdump.exe":{}}' -Encoding ascii
+              foreach ($file in 'Junction.runtimeconfig.json','Junction.dll','WindowsBase.dll','createdump.exe','zh-Hans\WindowsBase.resources.dll','custom.dll') {
+                Set-Content "$dir\$file" 'fixture'
+              }
+            }
             $setup = Start-Process windows\Output\Junction-Setup-x64.exe -ArgumentList '/VERYSILENT /NORESTART' -PassThru -Wait
             if ($setup.ExitCode) { throw "Install failed: $($setup.ExitCode)" }
           }
+          foreach ($file in 'Junction.deps.json','Junction.runtimeconfig.json','Junction.dll','WindowsBase.dll','createdump.exe','zh-Hans') {
+            if (Test-Path "$dir\$file") { throw "Stale runtime file: $file" }
+          }
+          if (!(Test-Path "$dir\custom.dll")) { throw 'Unrelated file removed' }
           $key = Get-ItemPropertyValue HKCU:\Software\RegisteredApplications Junction
           $urls = Get-ItemProperty "HKCU:\$key\URLAssociations"
           if ($urls.http -ne 'Junction.URL' -or $urls.https -ne 'Junction.URL') { throw 'Missing URL associations' }
           $command = (Get-Item HKCU:\Software\Classes\Junction.URL\shell\open\command).GetValue('')
           if ($command -ne ('"' + $env:LOCALAPPDATA + '\Programs\Junction\Junction.exe" "%1"')) { throw $command }
+      - name: Check browser tooltips, display changes and F10
+        run: ./windows/Tests/picker.ps1 -Exe "$env:LOCALAPPDATA\Programs\Junction\Junction.exe"
       - name: Open and close the welcome window and two link pickers
         run: |
           $exe = "$env:LOCALAPPDATA\Programs\Junction\Junction.exe"

@@ -5,10 +5,10 @@
 
 using std::wstring;
 struct Browser {
-    wstring name, exe;
-    std::vector<wstring> arguments;
-    wstring command(const wstring& link) const;
-    bool launch(const wstring& link) const;
+  wstring name, exe;
+  std::vector<wstring> arguments;
+  wstring command(const wstring& link) const;
+  bool launch(const wstring& link) const;
 };
 
 wstring schemeOf(const wstring& url);

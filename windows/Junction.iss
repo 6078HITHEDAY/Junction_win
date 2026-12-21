@@ -27,6 +27,9 @@ Source: "..\COPYING"; DestDir: "{app}"
 Name: "{userprograms}\Junction"; Filename: "{app}\Junction.exe"
 
 [Registry]
+Root: HKCU; Subkey: "Software\re.sonny.Junction"; Flags: uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\re.sonny.Junction"; ValueType: none; ValueName: "Theme"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\re.sonny.Junction"; ValueType: none; ValueName: "Names"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "{#ProgID}"; ValueType: string; ValueData: "Junction URL"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "{#ProgID}"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKCU; Subkey: "{#ProgID}\DefaultIcon"; ValueType: string; ValueData: """{app}\Junction.exe"",0"
@@ -45,6 +48,63 @@ Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueN
 Filename: "{app}\Junction.exe"; Description: "Open Junction to configure default apps"; Flags: nowait postinstall skipifsilent
 
 [Code]
+// Only match existing file names against the old .NET dependency manifest.
+const
+  Suffix = '.resources.dll';
+function CleanRuntime(const Dir, Manifest: String; Localized: Boolean): Boolean;
+var
+  Item: TFindRec;
+  Assembly: String;
+begin
+  Result := True;
+  if FindFirst(Dir + '*.dll', Item) then
+  try
+    repeat
+      Assembly := Item.Name;
+      if Localized then begin
+        if Copy(Assembly, Length(Assembly) - Length(Suffix) + 1, Length(Suffix)) <> Suffix then Continue;
+        Assembly := Copy(Assembly, 1, Length(Assembly) - Length(Suffix)) + '.dll';
+      end;
+      if Pos('"' + Assembly + '"', Manifest) > 0 then
+        if not DeleteFile(Dir + Item.Name) then Result := False;
+    until not FindNext(Item);
+  finally
+    FindClose(Item);
+  end;
+end;
+
+procedure CurStepChanged(Step: TSetupStep);
+var
+  Dir, Subdir, Manifest: String;
+  Data: AnsiString;
+  Folder: TFindRec;
+  Languages: TArrayOfString;
+  I: Integer;
+  Cleaned: Boolean;
+begin
+  if Step <> ssPostInstall then Exit;
+  Dir := ExpandConstant('{app}\');
+  if not FileExists(Dir + 'Junction.runtimeconfig.json') then Exit;
+  if not LoadStringFromFile(Dir + 'Junction.deps.json', Data) then Exit;
+  Manifest := String(Data);
+  if Pos('"Junction.dll"', Manifest) = 0 then Exit;
+  Cleaned := CleanRuntime(Dir, Manifest, False);
+  if (Pos('"createdump.exe"', Manifest) > 0) and FileExists(Dir + 'createdump.exe') then
+    if not DeleteFile(Dir + 'createdump.exe') then Cleaned := False;
+  Languages := StringSplit('cs,de,es,fr,it,ja,ko,pl,pt-BR,ru,tr,zh-Hans,zh-Hant', [','], stExcludeEmpty);
+  for I := 0 to GetArrayLength(Languages) - 1 do begin
+    Subdir := Dir + Languages[I];
+    if not FindFirst(Subdir, Folder) then Continue;
+    FindClose(Folder);
+    if (Folder.Attributes and $400) <> 0 then Continue;
+    if not CleanRuntime(Subdir + '\', Manifest, True) then Cleaned := False;
+    RemoveDir(Subdir);
+  end;
+  if not Cleaned then Exit;
+  DeleteFile(Dir + 'Junction.deps.json');
+  DeleteFile(Dir + 'Junction.runtimeconfig.json');
+end;
+
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 begin
   if (Step = usPostUninstall) and not UninstallSilent then
