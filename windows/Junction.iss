@@ -5,7 +5,7 @@
 [Setup]
 AppId=re.sonny.Junction.Windows
 AppName=Junction
-AppVersion={#GetFileVersion("publish\Junction.exe")}
+AppVersion={#GetFileVersion("publish\win32\Junction.exe")}
 DefaultDirName={localappdata}\Programs\Junction
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -13,14 +13,14 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19045
 ChangesAssociations=yes
 WizardStyle=modern
-SetupIconFile=Junction\Junction.ico
+SetupIconFile=resources\Junction.ico
 UninstallDisplayIcon={app}\Junction.exe
 OutputBaseFilename=Junction-Setup-x64
 Compression=lzma2
 SolidCompression=yes
 
 [Files]
-Source: "publish\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags: recursesubdirs ignoreversion
+Source: "publish\win32\Junction.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\COPYING"; DestDir: "{app}"
 
 [Icons]

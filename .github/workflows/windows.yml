@@ -14,12 +14,14 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: msys2/setup-msys2@v2
         with:
-          dotnet-version: 10.0.x
-      - run: dotnet publish windows/Junction -c Release -r win-x64 --self-contained true -o windows/publish
-      - name: Compile installer
-        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" windows\Junction.iss'
+          msystem: MINGW64
+          install: mingw-w64-x86_64-gcc
+      - name: Build and test native client and installer
+        run: |
+          $env:Path = "$(msys2 -c 'cygpath -w /mingw64/bin');$env:Path"
+          ./windows/build.ps1 -Installer
       - name: Check install and upgrade
         run: |
           foreach ($attempt in 1..2) {
@@ -31,7 +33,6 @@ jobs:
           if ($urls.http -ne 'Junction.URL' -or $urls.https -ne 'Junction.URL') { throw 'Missing URL associations' }
           $command = (Get-Item HKCU:\Software\Classes\Junction.URL\shell\open\command).GetValue('')
           if ($command -ne ('"' + $env:LOCALAPPDATA + '\Programs\Junction\Junction.exe" "%1"')) { throw $command }
-      - run: dotnet run --project windows/Tests
       - name: Open and close the welcome window and two link pickers
         run: |
           $exe = "$env:LOCALAPPDATA\Programs\Junction\Junction.exe"
@@ -58,6 +59,11 @@ jobs:
           if (Test-Path HKCU:\Software\Classes\Junction.URL) { throw 'Stale URL handler' }
           if (Test-Path HKCU:\Software\Clients\StartMenuInternet\Junction) { throw 'Stale client' }
           if ((Get-Item HKCU:\Software\RegisteredApplications).GetValue('Junction')) { throw 'Stale registration' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Junction-portable-x64
+          path: windows/publish/win32/Junction.exe
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: Junction-Setup-x64
