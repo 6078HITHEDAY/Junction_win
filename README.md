@@ -8,7 +8,33 @@ Junction lets you choose the application to open files and links.
 
 <a href='https://flathub.org/apps/re.sonny.Junction'><img width='240' height='80' alt='Download on Flathub' src='https://flathub.org/api/badge?svg&locale=en'/></a>
 
-## Usage
+## Windows browser picker
+
+For Windows 10 22H2 and Windows 11 (x64), download the **Junction-Setup-x64** artifact from a successful Windows workflow run, unzip it and run `Junction-Setup-x64.exe`. The installer includes .NET and installs for the current user.
+
+1. Start Junction from the Start menu. Select **Try a link** to preview the picker.
+2. Select **Open Default apps** and assign both HTTP and HTTPS to Junction in Windows Settings.
+3. Open a link from an app that uses the system default browser. Click a browser or use the arrow keys and Enter. Keys 1–9 activate the corresponding browser. Hold Ctrl while choosing to open the same link again in another browser. Ctrl+C copies the URL and Esc closes the picker.
+
+Junction lists browsers registered in Windows and uses each browser's default profile. You can also run it directly from PowerShell.
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Junction\Junction.exe" "https://example.com/?a=1&b=2#section"
+```
+
+To upgrade, run the new installer. To remove Junction, choose another default browser and uninstall Junction from Windows Settings.
+
+### Build on Windows
+
+Install the .NET 10 SDK and Inno Setup 6. From the repository root, run these PowerShell commands to build the self-contained installer in `windows/Output`. The Windows checks expect at least one registered browser.
+
+```powershell
+dotnet run --project windows/Tests
+dotnet publish windows/Junction -c Release -r win-x64 --self-contained true -o windows/publish
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" windows\Junction.iss
+```
+
+## Linux usage
 
 Set Junction as the default application for a resource and let it do the rest. Junction will pop up and offer multiple options to handle it.
 

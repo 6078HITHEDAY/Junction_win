@@ -1,0 +1,65 @@
+name: Windows
+on:
+  push:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish windows/Junction -c Release -r win-x64 --self-contained true -o windows/publish
+      - name: Compile installer
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" windows\Junction.iss'
+      - name: Check install and upgrade
+        run: |
+          foreach ($attempt in 1..2) {
+            $setup = Start-Process windows\Output\Junction-Setup-x64.exe -ArgumentList '/VERYSILENT /NORESTART' -PassThru -Wait
+            if ($setup.ExitCode) { throw "Install failed: $($setup.ExitCode)" }
+          }
+          $key = Get-ItemPropertyValue HKCU:\Software\RegisteredApplications Junction
+          $urls = Get-ItemProperty "HKCU:\$key\URLAssociations"
+          if ($urls.http -ne 'Junction.URL' -or $urls.https -ne 'Junction.URL') { throw 'Missing URL associations' }
+          $command = (Get-Item HKCU:\Software\Classes\Junction.URL\shell\open\command).GetValue('')
+          if ($command -ne ('"' + $env:LOCALAPPDATA + '\Programs\Junction\Junction.exe" "%1"')) { throw $command }
+      - run: dotnet run --project windows/Tests
+      - name: Open and close the welcome window and two link pickers
+        run: |
+          $exe = "$env:LOCALAPPDATA\Programs\Junction\Junction.exe"
+          $windows = @(
+            Start-Process $exe -PassThru
+            Start-Process $exe -ArgumentList 'https://example.com/?a=1&b=2#section' -PassThru
+            Start-Process $exe -ArgumentList 'http://example.com/' -PassThru
+          )
+          foreach ($window in $windows) {
+            $deadline = (Get-Date).AddSeconds(20)
+            while (!$window.HasExited -and $window.MainWindowHandle -eq [IntPtr]::Zero -and (Get-Date) -lt $deadline) {
+              Start-Sleep -Milliseconds 200
+              $window.Refresh()
+            }
+            if ($window.MainWindowTitle -ne 'Junction') { throw 'Junction window missing' }
+            if (!$window.CloseMainWindow() -or !$window.WaitForExit(5000) -or $window.ExitCode) {
+              throw 'Junction did not exit cleanly'
+            }
+          }
+      - name: Check uninstall
+        run: |
+          $uninstall = Start-Process "$env:LOCALAPPDATA\Programs\Junction\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -PassThru -Wait
+          if ($uninstall.ExitCode) { throw 'Uninstall failed' }
+          if (Test-Path HKCU:\Software\Classes\Junction.URL) { throw 'Stale URL handler' }
+          if (Test-Path HKCU:\Software\Clients\StartMenuInternet\Junction) { throw 'Stale client' }
+          if ((Get-Item HKCU:\Software\RegisteredApplications).GetValue('Junction')) { throw 'Stale registration' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Junction-Setup-x64
+          path: windows/Output/Junction-Setup-x64.exe
+          if-no-files-found: error

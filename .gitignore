@@ -13,3 +13,7 @@ Junction.flatpak
 *.gresource
 .fenv
 .foundry
+/windows/**/bin/
+/windows/**/obj/
+/windows/publish/
+/windows/Output/
