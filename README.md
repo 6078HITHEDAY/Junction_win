@@ -1,43 +1,51 @@
 # Junction for Windows
 
-点击网页链接时，Junction 会弹出浏览器选择器。工作链接用 Edge 打开，个人链接用 Chrome 打开，也可以把同一个链接交给多个浏览器。
+[![最新版本](https://img.shields.io/github/v/release/6078HITHEDAY/Junction_win?label=Release&color=0078D4)](https://github.com/6078HITHEDAY/Junction_win/releases/latest)
+[![Windows 构建与测试](https://github.com/6078HITHEDAY/Junction_win/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/6078HITHEDAY/Junction_win/actions/workflows/windows.yml)
+![Windows 10 和 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4)
+[![GPL v3](https://img.shields.io/badge/License-GPLv3-5C677D)](COPYING)
 
-![Junction 浏览器选择器，显示 Brave、Chrome、Edge 和 Zen](windows/resources/picker.png)
+**点击链接时，再决定用哪个浏览器打开。** 将 Junction 设为 Windows 默认浏览器后，从邮件、聊天或文档中点击网页链接，就能在已安装的浏览器里选一个。按住 `Ctrl` 单击，还可以用多个浏览器打开同一条链接。
+
+![Junction 链接选择器，显示 Brave、Chrome、Edge 和 Zen](docs/picker.png)
 
 ## 下载
 
-支持 **Windows 10 22H2 和 Windows 11 x64**。程序使用 C++ 和原生 Win32 API，单文件即可运行，无需安装 .NET。
+支持 **Windows 10 22H2 和 Windows 11（x64）**。原生 Win32 应用，无需安装 .NET。
 
-| 版本 | 适用场景 |
+| 版本 | 使用场景 |
 | --- | --- |
-| [安装版 Junction-Setup-x64.exe](https://github.com/6078HITHEDAY/Junction_win/releases/latest/download/Junction-Setup-x64.exe) | 希望点击网页链接时自动弹出选择器。安装程序会为当前用户注册 Junction。 |
-| [绿色版 Junction.exe](https://github.com/6078HITHEDAY/Junction_win/releases/latest/download/Junction.exe) | 双击体验选择器，或通过命令行传入链接。 |
+| [**安装版** · Junction-Setup-x64.exe](https://github.com/6078HITHEDAY/Junction_win/releases/latest/download/Junction-Setup-x64.exe) | 让 Windows 在打开网页链接时自动弹出选择器。安装程序会为当前用户注册 Junction。 |
+| [**绿色版** · Junction.exe](https://github.com/6078HITHEDAY/Junction_win/releases/latest/download/Junction.exe) | 先双击体验，或从命令行传入链接。只需一个文件。 |
 
-[查看所有版本和更新记录](https://github.com/6078HITHEDAY/Junction_win/releases)
+[查看更新记录和历史版本](https://github.com/6078HITHEDAY/Junction_win/releases)
 
-## 将 Junction 设为默认浏览器
+## 第一次使用
 
-1. 运行安装版，从开始菜单打开 **Junction**。
-2. 点击 **测试链接**，确认能看到常用浏览器。
-3. 关闭链接选择器，重新打开 **Junction**，点击 **打开默认应用设置**，在 Windows 设置中找到 **Junction**，将 **HTTP** 和 **HTTPS** 都分配给它。
-4. 从使用系统默认浏览器的应用中点击网页链接，选择要使用的浏览器。
+1. 运行安装包，从开始菜单打开 **Junction**。
+2. 点击 **打开默认应用设置**，在 Windows 设置里找到 **Junction**，将 **HTTP** 和 **HTTPS** 都设为由 Junction 打开。
+3. 回到 Junction，点击 **测试链接**。选择一个浏览器，确认能打开示例网页。
 
-<img src="windows/resources/settings.png" width="416" alt="Junction 设置页，包含默认浏览器状态和测试链接按钮">
+<img src="docs/settings.png" width="416" alt="Junction 欢迎页，显示默认浏览器状态、打开默认应用设置和测试链接按钮">
 
-Junction 从 Windows 注册信息读取浏览器列表，使用所选浏览器的默认配置打开链接。新装浏览器后，在链接选择器的左下角菜单选择 **重新扫描**。菜单还提供浅色、深色、跟随系统和显示浏览器名称等选项。
+只有使用系统默认浏览器的应用才会调起 Junction。如果某个应用直接在内部打开网页，请检查它是否提供“使用系统默认浏览器”选项。
 
-## 操作与快捷键
+## 选择浏览器
 
-| 操作 | 效果 |
+| 操作 | 快捷键或鼠标操作 |
 | --- | --- |
-| 单击图标或按 `1`–`9` | 按当前可见图标的顺序打开链接并关闭选择器 |
-| 方向键，随后按 `Enter` 或空格 | 用键盘选择浏览器并打开链接 |
-| `Ctrl` + 单击或鼠标中键 | 打开链接后保留选择器，方便继续选择 |
-| `Ctrl+L` | 选中地址栏，编辑后按 `Enter` 刷新选择列表 |
-| `Ctrl+C` | 复制链接。地址栏中有选中文本时仅复制选区 |
-| `F10` / `Esc` | 打开菜单 / 关闭窗口 |
+| 打开链接并关闭选择器 | 单击图标，或按 `1`–`9` 按当前可见图标的顺序选择 |
+| 用键盘选择 | 按方向键移动焦点，再按 `Enter` 或空格打开 |
+| 打开链接后继续选择 | 按住 `Ctrl` 单击，或用鼠标中键单击 |
+| 编辑链接 | `Ctrl+L` 选中地址，修改后按 `Enter` 刷新列表 |
+| 复制链接 | `Ctrl+C`，地址栏有选区时只复制选中的文字 |
+| 打开菜单 / 关闭窗口 | `F10` / `Esc` |
 
-也可以在绿色版所在目录用 PowerShell 打开 HTTP 或 HTTPS 链接。用引号包住完整网址，保留查询参数和片段。
+**找不到刚安装的浏览器？** 在选择器左下角打开菜单，点击 **重新扫描**。Junction 根据 Windows 中的 HTTP 和 HTTPS 注册信息列出浏览器。菜单里还可以开启 **显示浏览器名称**，或切换浅色、深色和跟随系统三种外观。
+
+### 从 PowerShell 打开链接
+
+在绿色版所在目录执行以下命令。用单引号包住完整网址，可以保留查询参数和片段。
 
 ```powershell
 .\Junction.exe 'https://example.org/?a=1&b=2#section'
@@ -45,26 +53,24 @@ Junction 从 Windows 注册信息读取浏览器列表，使用所选浏览器�
 
 ## 升级与卸载
 
-运行新版安装包即可覆盖升级。卸载前，在 Windows 默认应用设置中把 HTTP 和 HTTPS 改回常用浏览器，再从“已安装的应用”中卸载 Junction。
+- **升级**：安装版直接运行新版安装包，绿色版替换 `Junction.exe` 即可。
+- **卸载**：先在 Windows 默认应用设置中把 HTTP 和 HTTPS 改回常用浏览器，再从“已安装的应用”中卸载 Junction。
 
 ## 从源码构建
 
-在 MSYS2 的 MINGW64 环境中安装 `mingw-w64-x86_64-gcc`，将 `mingw64\bin` 加入 PowerShell 的 `PATH`。生成安装包还需要 Inno Setup 6。
+在 MSYS2 的 MINGW64 终端运行 `pacman -S --needed mingw-w64-x86_64-gcc`，然后将 MSYS2 的 `mingw64\bin` 目录加入 PowerShell 的 `PATH`。打包安装版还需要 Inno Setup 6。
 
-在仓库根目录选择一条命令执行。两种构建都会先运行浏览器检测和链接传参测试，测试机需至少注册一个可处理 HTTP 和 HTTPS 的浏览器。
+在仓库根目录用 PowerShell 选择一条命令执行。构建会先测试浏览器检测和链接传参，测试机需要注册可处理 HTTP 和 HTTPS 的浏览器。
 
 ```powershell
-# 构建绿色版
+# 绿色版 → windows/publish/win32/Junction.exe
 .\windows\build.ps1
 
-# 构建绿色版和安装包
+# 同时生成安装包 → windows/Output/Junction-Setup-x64.exe
 .\windows\build.ps1 -Installer
 ```
 
-- 绿色版输出到 `windows/publish/win32/Junction.exe`
-- 安装包输出到 `windows/Output/Junction-Setup-x64.exe`
-
-[Windows 源码](windows/src) · [自动构建与测试](https://github.com/6078HITHEDAY/Junction_win/actions/workflows/windows.yml)
+[客户端源码](windows/src) · [测试](windows/Tests) · [应用资源](windows/resources) · [安装脚本](windows/Junction.iss) · [Windows CI](.github/workflows/windows.yml)
 
 ## 致谢与许可
 
