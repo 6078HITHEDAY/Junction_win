@@ -1,79 +1,87 @@
 # Junction for Windows
 
-[![最新版本](https://img.shields.io/github/v/release/6078HITHEDAY/Junction_win?label=Release&color=0078D4)](https://github.com/6078HITHEDAY/Junction_win/releases/latest)
-[![Windows 构建与测试](https://github.com/6078HITHEDAY/Junction_win/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/6078HITHEDAY/Junction_win/actions/workflows/windows.yml)
-![Windows 10 和 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4)
+**English** · [简体中文](README_zh.md)
+
+[![Latest release](https://img.shields.io/github/v/release/6078HITHEDAY/Junction_win?label=Release&color=0078D4)](https://github.com/6078HITHEDAY/Junction_win/releases/latest)
+[![Windows build and test](https://github.com/6078HITHEDAY/Junction_win/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/6078HITHEDAY/Junction_win/actions/workflows/windows.yml)
+![Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4)
 [![GPL v3](https://img.shields.io/badge/License-GPLv3-5C677D)](COPYING)
 
-**点击链接时，再决定用哪个浏览器打开。** 将 Junction 设为 Windows 默认浏览器后，从邮件、聊天或文档中点击网页链接，就能在已安装的浏览器里选一个。按住 `Ctrl` 单击，还可以用多个浏览器打开同一条链接。
+> **Unofficial Windows port.** This is a standalone native Win32/C++ rewrite inspired by Sonny Piers's Linux/GNOME app [Junction](https://github.com/sonnyp/Junction), with no GNOME/GTK dependencies. It currently focuses strictly on **choosing a browser for HTTP/HTTPS web links** (unlike upstream Junction, it does not handle local files). Please report all Windows issues and feature requests in [this repository's Issues](https://github.com/6078HITHEDAY/Junction_win/issues) rather than upstream.
 
-![Junction 链接选择器，显示 Brave、Chrome、Edge 和 Zen](docs/picker.png)
+**Decide which browser opens a link when you click it.** Set Junction as your default browser on Windows and pick from your installed browsers whenever you open a link from email, chat, or documents. Hold `Ctrl` while clicking to open the same link in multiple browsers.
 
-## 下载
+![Junction link picker showing Brave, Chrome, Edge, and Zen](docs/picker.png)
 
-支持 **Windows 10 22H2 和 Windows 11（x64）**。原生 Win32 应用，无需安装 .NET。
+## Download
 
-| 版本 | 使用场景 |
+Supports **Windows 10 22H2 and Windows 11 (x64)**. Native Win32 app — no .NET runtime required.
+
+| Edition | Best for |
 | --- | --- |
-| [**安装版** · Junction-Setup-x64.exe](https://github.com/6078HITHEDAY/Junction_win/releases/latest/download/Junction-Setup-x64.exe) | 让 Windows 在打开网页链接时自动弹出选择器。安装程序会为当前用户注册 Junction。 |
-| [**绿色版** · Junction.exe](https://github.com/6078HITHEDAY/Junction_win/releases/latest/download/Junction.exe) | 先双击体验，或从命令行传入链接。只需一个文件。 |
+| [**Installer** · Junction-Setup-x64.exe](https://github.com/6078HITHEDAY/Junction_win/releases/latest/download/Junction-Setup-x64.exe) | Automatically opening the picker whenever Windows launches a web link. Registers Junction for the current user. |
+| [**Portable** · Junction.exe](https://github.com/6078HITHEDAY/Junction_win/releases/latest/download/Junction.exe) | Trying it out or passing links from the command line. Single standalone executable. |
 
-[查看更新记录和历史版本](https://github.com/6078HITHEDAY/Junction_win/releases)
+> **SmartScreen note:** Because this is an independent open-source project without a commercial code-signing certificate, Windows SmartScreen may show a warning on first run. You can inspect the public [GitHub Actions build workflow](.github/workflows/windows.yml) or build it from source below.
 
-## 第一次使用
+[View release notes and older versions](https://github.com/6078HITHEDAY/Junction_win/releases)
 
-1. 运行安装包，从开始菜单打开 **Junction**。
-2. 点击 **打开默认应用设置**，在 Windows 设置里找到 **Junction**，将 **HTTP** 和 **HTTPS** 都设为由 Junction 打开。
-3. 回到 Junction，点击 **测试链接**。选择一个浏览器，确认能打开示例网页。
+## First-time setup
 
-<img src="docs/settings.png" width="416" alt="Junction 欢迎页，显示默认浏览器状态、打开默认应用设置和测试链接按钮">
+1. Run the installer and open **Junction** from the Start menu.
+2. Click **Open Default apps**, find **Junction** in Windows Settings, and assign both **HTTP** and **HTTPS** to it.
+3. Return to Junction and click **Try a link**. Pick a browser to confirm the sample page opens.
 
-只有使用系统默认浏览器的应用才会调起 Junction。如果某个应用直接在内部打开网页，请检查它是否提供“使用系统默认浏览器”选项。
+<img src="docs/settings.png" width="416" alt="Junction welcome window showing default browser status, Open Default apps button, and Try a link button">
 
-## 选择浏览器
+Only apps that respect the system default browser will invoke Junction. If an app opens links internally, check whether it has a setting to use the system default browser.
 
-| 操作 | 快捷键或鼠标操作 |
+## Choosing a browser
+
+| Action | Shortcut or mouse input |
 | --- | --- |
-| 打开链接并关闭选择器 | 单击图标，或按 `1`–`9` 按当前可见图标的顺序选择 |
-| 用键盘选择 | 按方向键移动焦点，再按 `Enter` 或空格打开 |
-| 打开链接后继续选择 | 按住 `Ctrl` 单击，或用鼠标中键单击 |
-| 编辑链接 | `Ctrl+L` 选中地址，修改后按 `Enter` 刷新列表 |
-| 复制链接 | `Ctrl+C`，地址栏有选区时只复制选中的文字 |
-| 打开菜单 / 关闭窗口 | `F10` / `Esc` |
+| Open the link and close the picker | Click an icon, or press `1`–`9` in the visible order |
+| Select with keyboard | Move focus with arrow keys, then press `Enter` or `Space` |
+| Keep the picker open after launching | `Ctrl`+click or middle-click |
+| Edit the link | `Ctrl+L` to focus the address bar, then `Enter` to refresh |
+| Copy the link | `Ctrl+C` (copies only the selection when text is selected) |
+| Open menu / close window | `F10` / `Esc` |
 
-**找不到刚安装的浏览器？** 在选择器左下角打开菜单，点击 **重新扫描**。Junction 根据 Windows 中的 HTTP 和 HTTPS 注册信息列出浏览器。菜单里还可以开启 **显示浏览器名称**，或切换浅色、深色和跟随系统三种外观。
+**Missing a newly installed browser?** Open the menu in the bottom-left corner of the picker and click **Scan again**. Junction discovers browsers from Windows HTTP and HTTPS registrations. From the same menu you can also toggle **Show browser names** and switch between **Light**, **Dark**, and **System** themes.
 
-### 从 PowerShell 打开链接
+### Open a link from PowerShell
 
-在绿色版所在目录执行以下命令。用单引号包住完整网址，可以保留查询参数和片段。
+Run the following command in the directory containing the portable executable. Wrapping the full URL in single quotes preserves query strings and fragments.
 
 ```powershell
 .\Junction.exe 'https://example.org/?a=1&b=2#section'
 ```
 
-## 升级与卸载
+## Upgrading and uninstalling
 
-- **升级**：安装版直接运行新版安装包，绿色版替换 `Junction.exe` 即可。
-- **卸载**：先在 Windows 默认应用设置中把 HTTP 和 HTTPS 改回常用浏览器，再从“已安装的应用”中卸载 Junction。
+- **Upgrade:** Run the newer installer directly, or replace `Junction.exe` for the portable edition.
+- **Uninstall:** First switch **HTTP** and **HTTPS** back to your preferred browser in Windows Default apps, then uninstall Junction from **Installed apps**.
 
-## 从源码构建
+## Building from source
 
-在 MSYS2 的 MINGW64 终端运行 `pacman -S --needed mingw-w64-x86_64-gcc`，然后将 MSYS2 的 `mingw64\bin` 目录加入 PowerShell 的 `PATH`。打包安装版还需要 Inno Setup 6。
+In an MSYS2 MINGW64 terminal, run `pacman -S --needed mingw-w64-x86_64-gcc`, then add MSYS2's `mingw64\bin` directory to PowerShell's `PATH`. Building the installer also requires Inno Setup 6.
 
-在仓库根目录用 PowerShell 选择一条命令执行。构建会先测试浏览器检测和链接传参，测试机需要注册可处理 HTTP 和 HTTPS 的浏览器。
+Run one of the commands below from the repository root in PowerShell. The build runs browser-discovery and URL-passing tests first, so the machine needs at least one registered HTTP/HTTPS browser.
 
 ```powershell
-# 绿色版 → windows/publish/win32/Junction.exe
+# Portable → windows/publish/win32/Junction.exe
 .\windows\build.ps1
 
-# 同时生成安装包 → windows/Output/Junction-Setup-x64.exe
+# Also build installer → windows/Output/Junction-Setup-x64.exe
 .\windows\build.ps1 -Installer
 ```
 
-[客户端源码](windows/src) · [测试](windows/Tests) · [应用资源](windows/resources) · [安装脚本](windows/Junction.iss) · [Windows CI](.github/workflows/windows.yml)
+[Client source](windows/src) · [Tests](windows/Tests) · [Resources](windows/resources) · [Installer script](windows/Junction.iss) · [Windows CI](.github/workflows/windows.yml)
 
-## 致谢与许可
+## Credits and License
 
-本项目基于 Sonny Piers 的 [Junction](https://github.com/sonnyp/Junction)，采用 [GPLv3](COPYING) 许可。
+Licensed under [GPLv3](COPYING).
 
-© 2021 [Sonny Piers](https://github.com/sonnyp)
+- **Windows port:** © 2026 [6078HITHEDAY](https://github.com/6078HITHEDAY)
+- **Original project:** Based on [Junction](https://github.com/sonnyp/Junction) (© 2021-2024 [Sonny Piers](https://github.com/sonnyp), GPLv3)
+- **Icon design:** Tobias Bernard (from upstream Junction)

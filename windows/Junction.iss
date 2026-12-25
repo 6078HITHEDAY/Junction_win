@@ -3,9 +3,13 @@
 #define ProgID "Software\Classes\Junction.URL"
 
 [Setup]
-AppId=re.sonny.Junction.Windows
+AppId=io.github.6078hitheday.JunctionWin
 AppName=Junction
 AppVersion={#GetFileVersion("publish\win32\Junction.exe")}
+AppPublisher=6078HITHEDAY
+AppPublisherURL=https://github.com/6078HITHEDAY/Junction_win
+AppSupportURL=https://github.com/6078HITHEDAY/Junction_win/issues
+AppUpdatesURL=https://github.com/6078HITHEDAY/Junction_win/releases
 DefaultDirName={localappdata}\Programs\Junction
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -27,9 +31,9 @@ Source: "..\COPYING"; DestDir: "{app}"
 Name: "{userprograms}\Junction"; Filename: "{app}\Junction.exe"
 
 [Registry]
-Root: HKCU; Subkey: "Software\re.sonny.Junction"; Flags: uninsdeletekeyifempty
-Root: HKCU; Subkey: "Software\re.sonny.Junction"; ValueType: none; ValueName: "Theme"; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\re.sonny.Junction"; ValueType: none; ValueName: "Names"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\JunctionWin"; Flags: uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\JunctionWin"; ValueType: none; ValueName: "Theme"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\JunctionWin"; ValueType: none; ValueName: "Names"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "{#ProgID}"; ValueType: string; ValueData: "Junction URL"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "{#ProgID}"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKCU; Subkey: "{#ProgID}\DefaultIcon"; ValueType: string; ValueData: """{app}\Junction.exe"",0"

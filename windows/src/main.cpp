@@ -324,7 +324,9 @@ class Window {
       notify(tr(L"1–9　按当前可见顺序打开\n方向键　选择浏览器\nEnter / Space　打开\nCtrl + 单击或中键　保持窗口打开\nCtrl+L　编辑链接\nCtrl+C　复制链接\nF10　打开菜单\nEsc　关闭",
         L"1–9   Open visible browser\nArrows   Select browser\nEnter / Space   Open\nCtrl+click or middle click   Keep open\nCtrl+L   Edit link\nCtrl+C   Copy link\nF10   Open menu\nEsc   Close"));
       break;
-    case About: notify(L"Junction " JUNCTION_VERSION_TEXT L"\nGPL-3.0\nhttps://github.com/6078HITHEDAY/Junction_win"); break;
+    case About: notify(tr(
+      L"Junction for Windows（非官方移植） " JUNCTION_VERSION_TEXT L"\nGPL-3.0\nhttps://github.com/6078HITHEDAY/Junction_win\n基于 Sonny Piers 的 Junction",
+      L"Junction for Windows (Unofficial) " JUNCTION_VERSION_TEXT L"\nGPL-3.0\nhttps://github.com/6078HITHEDAY/Junction_win\nBased on Junction by Sonny Piers")); break;
     default: if (id>=First) launch(id-First,GetKeyState(VK_CONTROL)<0);
     }
   }

@@ -8,10 +8,14 @@
 #include <filesystem>
 #include <string_view>
 
-static constexpr auto preferences = L"Software\\re.sonny.Junction";
+static constexpr auto preferences = L"Software\\JunctionWin";
+static constexpr auto legacyPreferences = L"Software\\re.sonny.Junction";
 DWORD setting(const wchar_t* name, DWORD fallback) {
   DWORD value, size = sizeof value;
   if (RegGetValueW(HKEY_CURRENT_USER, preferences, name, RRF_RT_REG_DWORD,
+          nullptr, &value, &size) == ERROR_SUCCESS) return value;
+  size = sizeof value;
+  if (RegGetValueW(HKEY_CURRENT_USER, legacyPreferences, name, RRF_RT_REG_DWORD,
           nullptr, &value, &size) == ERROR_SUCCESS) return value;
   return fallback;
 }
